@@ -1,0 +1,16 @@
+{
+  "name": "Tam ngữ — dịch và học tiếng",
+  "short_name": "Tam ngữ",
+  "description": "Nhập câu tiếng Việt, nhận bản dịch tiếng Anh, Trung, Nga kèm phiên âm, giọng đọc và phân tích từng từ.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2340d0",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

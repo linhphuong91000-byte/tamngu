@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tam ngữ — dịch và học tiếng</title>
+<meta name="description" content="Nhập câu tiếng Việt, nhận bản dịch tiếng Anh, tiếng Trung, tiếng Nga kèm phiên âm, giọng đọc và phân tích từng từ để học.">
+<meta name="theme-color" content="#2340d0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tam ngữ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1120);--ink:light-dark(#14161f,#eceef6);--mute:light-dark(#596072,#a3a9bc);--panel:light-dark(#f1f3f8,#171b2d);--line:light-dark(#dde1ea,#2a3048);--band:light-dark(#2340d0,#1b2a86);--acc:#ffd23f;--star:light-dark(#c98a00,#ffd23f);--ok:light-dark(#0b7a3b,#6fdc9b);--en:light-dark(#2340d0,#9aabff);--zh:light-dark(#c42b1d,#ff8f80);--ru:light-dark(#05737a,#62d4da);--f:"Be Vietnam Pro","Noto Sans","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button,select{cursor:pointer}
+a{color:var(--en)}
+:focus-visible{outline:3px solid var(--en);outline-offset:2px}
+.w{max-width:1240px;margin:0 auto;padding:0 16px}
+.hide{display:none!important}
+.ipa{font-family:"Noto Sans","Be Vietnam Pro",system-ui,sans-serif}
+.mu{color:var(--mute);font-size:14.5px}
+.en{color:var(--en)}.zh{color:var(--zh)}.ru{color:var(--ru)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding:22px 0 24px}
+header :focus-visible{outline-color:var(--acc)}
+h1{font-size:clamp(32px,5.4vw,48px);line-height:1.05;margin:0;font-weight:700}
+.sub{margin:8px 0 16px;color:#dde3ff;max-width:62ch}
+.box{background:var(--bg);color:var(--ink);border-radius:18px;padding:14px 14px 12px;box-shadow:0 14px 34px #0003}
+.box:focus-within{outline:3px solid var(--acc)}
+#in{display:block;width:100%;min-height:92px;border:0;background:none;color:inherit;font:500 20px/1.4 var(--f);resize:vertical;outline:none}
+.brow{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+#cnt{color:var(--mute);font-size:13px;margin-right:auto}
+.go{background:var(--acc);color:#14161f;border:0;border-radius:12px;min-height:48px;padding:0 26px;font-weight:700;font-size:17px}
+.ghost{background:none;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;color:var(--mute)}
+.ex{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.ex span{color:#dde3ff;font-size:14px;flex:none}
+.ex button{background:#ffffff1c;border:1px solid #ffffff45;color:#fff;border-radius:999px;min-height:44px;padding:6px 15px;font-size:14.5px;flex:none}
+@media(max-width:600px){.ex{flex-wrap:nowrap;overflow-x:auto;margin-right:-16px;padding-right:16px;scrollbar-width:none}}
+</style>
+<header>
+  <div class="w">
+    <h1>Tam ngữ</h1>
+    <p class="sub">Viết một câu tiếng Việt — nhận ngay bản dịch tiếng Anh, tiếng Trung, tiếng Nga kèm phiên âm, giọng đọc và phân tích từng từ để học.</p>
+    <div class="box">
+      <label for="in" class="hide">Câu tiếng Việt</label>
+      <textarea id="in" maxlength="500" enterkeyhint="go" placeholder="Nhập câu tiếng Việt…" lang="vi"></textarea>
+      <div class="brow">
+        <span id="cnt">0/500</span>
+        <button class="ghost" id="clr" type="button">Xoá</button>
+        <button class="go" id="go" type="button">Dịch</button>
+      </div>
+    </div>
+    <div class="ex">
+      <span>Thử:</span>
+      <button type="button" data-ex="Xin chào, rất vui được gặp bạn.">Xin chào, rất vui được gặp bạn.</button>
+      <button type="button" data-ex="Nhà vệ sinh ở đâu ạ?">Nhà vệ sinh ở đâu ạ?</button>
+      <button type="button" data-ex="Món này bao nhiêu tiền?">Món này bao nhiêu tiền?</button>
+      <button type="button" data-ex="Tôi đang học tiếng Trung và tiếng Nga.">Tôi đang học tiếng Trung và tiếng Nga.</button>
+    </div>
+  </div>
+</header>
+
+<style>
+nav{border-bottom:1px solid var(--line);background:var(--bg)}
+nav .w{display:flex;align-items:center;gap:8px}
+.tabs{display:flex;gap:2px;overflow-x:auto;margin-right:auto;scrollbar-width:none}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;min-height:52px;padding:0 13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--en)}
+.nc{display:inline-block;min-width:22px;padding:0 6px;margin-left:4px;border-radius:999px;background:var(--panel);font-size:13px;text-align:center}
+#inst{flex:none;min-height:40px;font-size:14px}
+</style>
+<nav>
+  <div class="w">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="t-learn" data-view="learn" aria-selected="true">Dịch &amp; học</button>
+      <button type="button" role="tab" id="t-notes" data-view="notes" aria-selected="false">Sổ từ<span class="nc" id="nc">0</span></button>
+      <button type="button" role="tab" id="t-hist" data-view="hist" aria-selected="false">Lịch sử</button>
+      <button type="button" role="tab" id="t-set" data-view="set" aria-selected="false">Cài đặt</button>
+    </div>
+    <button type="button" class="b hide" id="inst">Cài ứng dụng</button>
+  </div>
+</nav>
+
+<style>
+.setup{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin:16px 0 0;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--acc) 30%,var(--panel))}
+.setup div{flex:1 1 260px}
+.note{margin:16px 0 0;font-size:14.5px;color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin:14px 0 8px}
+.card{background:var(--panel);border-radius:18px;padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px}
+.card[data-k=en],.lb[data-k=en]{--c:var(--en)}.card[data-k=zh],.lb[data-k=zh]{--c:var(--zh)}.card[data-k=ru],.lb[data-k=ru]{--c:var(--ru)}
+.ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lg{font-weight:700;font-size:15px}
+.nat{color:var(--mute);font-size:14px}
+.tr{font-size:24px;line-height:1.3;font-weight:600}
+.tr:lang(zh){font-size:28px}
+.mk{font-size:17px;color:var(--mute)}
+.ph{font-size:16px}
+dl{margin:4px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;font-size:15px}
+dt{color:var(--mute)}dd{margin:0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px;align-items:center}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 15px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:15px;text-decoration:none;color:var(--ink)}
+.b.pri{background:var(--c,var(--ink));color:var(--bg);border-color:transparent}
+.ld{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);animation:pl .8s infinite alternate}
+@keyframes pl{from{opacity:.2}to{opacity:1}}
+.sk{height:12px;border-radius:6px;background:var(--line);animation:pl 1s infinite alternate}
+.err{color:var(--zh);margin:0}
+</style>
+<main class="w">
+<section id="v-learn">
+  <div class="setup hide" id="setup">
+    <div><b>Bước đầu tiên:</b> thêm khoá API (Google Gemini có gói miễn phí) để bắt đầu dịch. Chỉ làm một lần, mất khoảng 2 phút.</div>
+    <button type="button" class="b pri" data-view="set">Mở cài đặt</button>
+  </div>
+  <p class="note" id="note"></p>
+  <div class="cards" id="cards"></div>
+
+<style>
+.learn{margin:30px 0 36px}
+.lh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+h2{font-size:clamp(25px,3.4vw,32px);line-height:1.1;margin:0}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--panel);border-radius:12px;padding:4px;gap:2px}
+.seg button{border:0;background:none;min-height:40px;padding:0 14px;border-radius:9px;font-weight:600;color:var(--mute)}
+.seg button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0002}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
+.chip{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:6px 12px;min-height:44px}
+.chip b{font-size:22px;font-weight:600;line-height:1.25}
+.chip small{font-size:13px;color:var(--mute);line-height:1.25}
+.chip:hover{border-color:var(--c)}
+.hint{font-size:14.5px;color:var(--mute);margin:8px 0 14px}
+.words{border-top:1px solid var(--line)}
+.wr{display:flex;flex-wrap:wrap;gap:6px 16px;padding:12px 4px;border-bottom:1px solid var(--line);align-items:flex-start;border-radius:8px}
+.wr.fl{animation:fl 1.4s}
+@keyframes fl{from{background:color-mix(in srgb,var(--acc) 45%,transparent)}to{background:transparent}}
+.wl{flex:1 1 150px;display:flex;flex-direction:column}
+.wl b{font-size:21px;font-weight:600;line-height:1.3}
+.wm{flex:3 1 240px}
+.m{font-weight:600}
+.pos{display:inline-block;margin-left:8px;font-size:13px;padding:1px 9px;border-radius:999px;background:var(--panel);color:var(--mute)}
+.nt{margin:4px 0 0;font-size:15px;color:var(--mute)}
+.wa{display:flex;gap:6px;flex:none}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;flex:none}
+.star.on{color:var(--star);border-color:var(--star)}.star.on path{fill:currentColor}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-top:24px}
+.pn{background:var(--panel);border-radius:18px;padding:16px 18px}
+h3{font-size:17px;margin:0 0 8px}
+h3.mt{margin-top:18px}
+.pn ul{margin:0;padding-left:20px}.pn li{margin:7px 0}
+.alt{padding:10px 0;border-top:1px solid var(--line)}.alt:first-of-type{border:0;padding-top:0}
+.altt{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:18px;font-weight:600}
+.tip{margin:0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--acc) 26%,var(--panel))}
+</style>
+  <section class="learn">
+    <div class="lh">
+      <h2>Phân tích để học</h2>
+      <div class="seg" role="tablist" id="ltabs">
+        <button type="button" role="tab" data-tab="en" aria-selected="true">Tiếng Anh</button>
+        <button type="button" role="tab" data-tab="zh" aria-selected="false">Tiếng Trung</button>
+        <button type="button" role="tab" data-tab="ru" aria-selected="false">Tiếng Nga</button>
+      </div>
+    </div>
+    <div class="lb" id="lbody" data-k="en"></div>
+  </section>
+</section>
+
+<style>
+.vh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;margin:24px 0 14px}
+.empty{padding:24px;border-radius:18px;background:var(--panel);color:var(--mute)}
+.hi{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 4px;gap:2px;cursor:pointer}
+.hi:hover{background:var(--panel)}
+.hv1{font-size:18px;font-weight:500}
+</style>
+<section id="v-notes" class="hide">
+  <div class="vh">
+    <h2>Sổ từ</h2>
+    <div class="seg" id="nf">
+      <button type="button" data-nf="all" aria-selected="true">Tất cả</button>
+      <button type="button" data-nf="en" aria-selected="false">Anh</button>
+      <button type="button" data-nf="zh" aria-selected="false">Trung</button>
+      <button type="button" data-nf="ru" aria-selected="false">Nga</button>
+    </div>
+    <button type="button" class="b pri" id="rv">Ôn tập bằng thẻ</button>
+  </div>
+  <div id="nlist" class="words"></div>
+  <p class="hint">Sổ từ lưu trên máy này. Vào Cài đặt → Sao lưu để giữ một bản dự phòng hoặc chuyển sang máy khác.</p>
+</section>
+
+<section id="v-hist" class="hide">
+  <div class="vh">
+    <h2>Lịch sử</h2>
+    <button type="button" class="ghost" id="hclr">Xoá lịch sử</button>
+  </div>
+  <div id="hlist"></div>
+  <p class="hint">Lưu 50 câu gần nhất trên máy này. Chạm vào một câu để xem lại ngay — không cần mạng, không tốn lượt dịch.</p>
+</section>
+
+<style>
+.setg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin-bottom:30px}
+.setg .pn{display:flex;flex-direction:column;gap:8px}
+.rad{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer}
+.rad input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--en)}
+.fl{font-weight:600;margin-top:6px}
+.kr{display:flex;gap:8px}
+.tx,.kr input,.vr select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:16px}
+.kr input{flex:1;font-family:"Noto Sans",monospace}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin-top:4px}
+.chk input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--en)}
+#kst.ok{color:var(--ok)}#kst.bad{color:var(--zh)}
+.vr{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:8px;align-items:center;margin:4px 0}
+.steps{margin:0;padding-left:20px}.steps li{margin:6px 0}
+</style>
+<section id="v-set" class="hide">
+  <div class="vh"><h2>Cài đặt</h2></div>
+  <div class="setg">
+    <div class="pn">
+      <h3>1. Dịch vụ AI và khoá API</h3>
+      <label class="rad"><input type="radio" name="prov" value="gemini"><span><b>Google Gemini</b><br><span class="mu">Có gói miễn phí — chỉ cần một tài khoản Google để tạo khoá.</span></span></label>
+      <label class="rad"><input type="radio" name="prov" value="claude"><span><b>Claude (Anthropic)</b><br><span class="mu">Trả phí theo lượng dùng — cần nạp tiền vào tài khoản API.</span></span></label>
+      <label class="fl" for="key">Khoá API</label>
+      <div class="kr"><input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Dán khoá API vào đây"><button class="b" id="kshow" type="button">Hiện</button></div>
+      <p class="mu" id="kget" style="margin:0"></p>
+      <label class="fl" for="model">Mô hình</label>
+      <input id="model" class="tx" list="models" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <datalist id="models"></datalist>
+      <label class="chk"><input type="checkbox" id="par"><span>Dịch 3 ngôn ngữ song song — nhanh hơn, nhưng tốn gấp 3 lượt gọi</span></label>
+      <div class="acts"><button class="b pri" id="save" type="button">Lưu</button><button class="b" id="test" type="button">Kiểm tra khoá</button><button class="ghost" id="kdel" type="button">Xoá khoá khỏi máy</button></div>
+      <p id="kst" class="mu" role="status" style="margin:0"></p>
+      <p class="mu" style="margin:0">Khoá chỉ lưu trên máy này, không nằm trong mã của trang, và chỉ được gửi tới Google hoặc Anthropic khi bạn dịch. Mỗi máy (điện thoại, laptop) dán khoá một lần.</p>
+    </div>
+    <div class="pn">
+      <h3>2. Giọng đọc</h3>
+      <div id="vlist"></div>
+      <p class="mu" style="margin:0">Giọng đọc lấy từ máy của bạn và chạy được khi không có mạng. Nếu thiếu giọng:</p>
+      <ul class="steps mu">
+        <li><b>iPhone / iPad:</b> Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → tải giọng tiếng Trung, tiếng Nga, tiếng Anh.</li>
+        <li><b>Android:</b> Cài đặt → tìm “Chuyển văn bản thành giọng nói” → chọn công cụ của Google → Cài đặt dữ liệu giọng nói.</li>
+        <li><b>Windows:</b> Cài đặt → Thời gian và ngôn ngữ → Giọng nói → Thêm giọng nói.</li>
+      </ul>
+    </div>
+    <div class="pn">
+      <h3>3. Sao lưu sổ từ và lịch sử</h3>
+      <div class="acts" style="margin:0;padding:0"><button class="b" id="exp" type="button">Tải bản sao lưu</button><button class="b" id="impb" type="button">Khôi phục từ tệp</button><input type="file" id="imp" accept="application/json,.json" class="hide"></div>
+      <p class="mu" style="margin:0">Dữ liệu chỉ nằm trên máy này (bản sao lưu không chứa khoá API). Tải bản sao lưu thỉnh thoảng, hoặc dùng nó để chuyển sang máy khác.</p>
+    </div>
+    <div class="pn">
+      <h3>4. Cài thành ứng dụng</h3>
+      <button class="b pri hide" id="inst2" type="button" style="align-self:flex-start">Cài Tam ngữ lên máy này</button>
+      <ul class="steps">
+        <li><b>iPhone / iPad (Safari):</b> bấm nút Chia sẻ → “Thêm vào MH chính”.</li>
+        <li><b>Android (Chrome):</b> menu ⋮ → “Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính”.</li>
+        <li><b>Máy tính (Chrome, Edge):</b> bấm biểu tượng cài đặt ở cuối thanh địa chỉ.</li>
+      </ul>
+      <p class="mu" style="margin:0">Sau khi cài, Tam ngữ có biểu tượng riêng, mở toàn màn hình và xem được lịch sử, sổ từ khi không có mạng.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);margin-top:20px;padding:18px 0 34px;color:var(--mute);font-size:14px}
+.fc{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:16px;z-index:20}
+.fcc{position:relative;background:var(--bg);border-radius:22px;padding:26px 22px 20px;width:min(100%,460px);text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.fcx{position:absolute;top:10px;right:10px}
+.fcw{font-size:40px;font-weight:700;line-height:1.15;margin:4px 0}
+.fcw:lang(zh){font-size:48px}
+.big{font-size:20px}
+.fca{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-size:15px;z-index:30;width:max-content;max-width:calc(100% - 32px)}
+</style>
+<footer><div class="w">Bản dịch và phân tích do AI tạo, có thể chưa hoàn hảo — với việc quan trọng (giấy tờ, y tế, pháp lý) hãy nhờ người bản xứ hoặc phiên dịch viên kiểm tra lại. Cách đọc “gần đúng” bằng chữ Việt chỉ để tham khảo; hãy nghe giọng đọc và dựa vào phiên âm chuẩn.</div></footer>
+
+<div class="fc hide" id="fc" role="dialog" aria-modal="true" aria-label="Ôn tập từ vựng">
+  <div class="fcc"><button type="button" class="ib fcx" id="fcx" data-fc="close" aria-label="Đóng"></button><div id="fcb" style="display:contents"></div></div>
+</div>
+<div class="toast hide" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const IC={
+ spk:'<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4H4zm11.5 2.5a3.6 3.6 0 0 0-2-3.2v6.4a3.6 3.6 0 0 0 2-3.2zm-2-7.3v1.9a6 6 0 0 1 0 10.8v1.9a7.9 7.9 0 0 0 0-14.6z"/></svg>',
+ copy:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M9 9h10v11H9zM5 15V4h10"/></svg>',
+ star:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>',
+ x:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path stroke="currentColor" stroke-width="2" d="M6 6l12 12M18 6 6 18"/></svg>'
+};
+$('#fcx').innerHTML=IC.x;
+
+const L={
+ en:{name:'Tiếng Anh',nat:'English',bcp:'en-US',lang:'English (natural everyday American English)',
+  ph:'"phonetic": IPA of the whole sentence in General American, between slashes. Word "r": IPA of the word between slashes. Word "a" and "hv": "". "marked": "".'},
+ zh:{name:'Tiếng Trung',nat:'中文',bcp:'zh-CN',lang:'Mandarin Chinese (Simplified characters, Mainland usage)',
+  ph:'"phonetic": Hanyu Pinyin with tone marks for the whole sentence, words separated by spaces, punctuation kept. Word "r": Pinyin with tone marks. Word "hv": âm Hán Việt của từ (ví dụ 天气 → "thiên khí"). Word "a": "". "marked": "". Segment "words" into words, not single characters.'},
+ ru:{name:'Tiếng Nga',nat:'Русский',bcp:'ru-RU',lang:'Russian',
+  ph:'"marked": the translation again with stress marks — a combining acute accent (U+0301) right after the stressed vowel of every word of two or more syllables; leave ё unmarked. "phonetic": Latin transliteration of the whole sentence for learners, with an acute accent on each stressed vowel (e.g. khoróshaya). Word "r": that transliteration for the word. Word "a": the word with its stress mark, as in "marked". Word "hv": "".'}
+};
+const ORDER=['en','zh','ru'];
+const PROV={
+ gemini:{model:'gemini-3.8-flash',models:['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite'],
+  get:'Lấy khoá miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (đăng nhập Google → “Create API key” → sao chép). Gói miễn phí giới hạn số lượt mỗi ngày, và Google có thể dùng nội dung gửi lên để cải thiện sản phẩm — đừng dịch thông tin riêng tư hoặc nhạy cảm.'},
+ claude:{model:'claude-sonnet-5-5',models:['claude-sonnet-5-5','claude-haiku-5-5','claude-opus-5-5'],
+  get:'Tạo khoá tại <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> và nạp tiền vào tài khoản API. Tính phí theo lượng chữ gửi và nhận; claude-haiku-5-5 rẻ và nhanh nhất.'}
+};
+
+const SAMPLE={vi:'Hôm nay trời đẹp, chúng ta đi uống cà phê nhé.',res:{
+ en:{translation:"The weather is nice today, let's go get some coffee.",marked:'',
+  phonetic:'/ðə ˈwɛðər ɪz naɪs təˈdeɪ, lɛts ɡoʊ ɡɛt səm ˈkɔfi/',
+  approx:'dờ uê-đơ ìz nai-xơ tờ-đây, lét-xơ gâu ghét sầm kho-phi',
+  back:'Thời tiết thì đẹp hôm nay, hãy để chúng ta đi lấy chút cà phê.',
+  register:'Thân mật, tự nhiên — dùng khi rủ bạn bè hoặc đồng nghiệp.',
+  words:[
+   {t:'The',r:'/ðə/',m:'(mạo từ xác định)',pos:'mạo từ',note:'Đọc /ðə/ trước phụ âm, /ði/ trước nguyên âm. Âm /ð/: đặt đầu lưỡi giữa hai hàm răng.'},
+   {t:'weather',r:'/ˈwɛðər/',m:'thời tiết',pos:'danh từ',note:'Danh từ không đếm được: không nói “a weather”.'},
+   {t:'is',r:'/ɪz/',m:'thì, là',pos:'động từ to be',base:'be',note:'Chia theo chủ ngữ số ít ngôi thứ 3 (the weather).'},
+   {t:'nice',r:'/naɪs/',m:'đẹp, dễ chịu',pos:'tính từ',note:'Nhớ bật rõ âm cuối /s/.'},
+   {t:'today',r:'/təˈdeɪ/',m:'hôm nay',pos:'trạng từ',note:'Trọng âm ở âm tiết thứ hai: to-DAY.'},
+   {t:"let's",r:'/lɛts/',m:'chúng ta hãy… (nhé)',pos:'cụm rủ rê',base:'let us',note:"Let's + động từ nguyên mẫu = rủ người khác cùng làm."},
+   {t:'go',r:'/ɡoʊ/',m:'đi',pos:'động từ'},
+   {t:'get',r:'/ɡɛt/',m:'lấy, mua',pos:'động từ',note:'“go get” (văn nói Mỹ) = “go and get”.'},
+   {t:'some',r:'/səm/',m:'một ít, chút',pos:'từ hạn định',note:'Khi không nhấn thì đọc nhẹ /səm/.'},
+   {t:'coffee',r:'/ˈkɔfi/',m:'cà phê',pos:'danh từ',note:'Trọng âm âm tiết đầu: COF-fee. Âm /f/: môi dưới chạm răng trên.'}],
+  grammar:['Tiếng Anh cần chủ ngữ rõ ràng: “trời đẹp” thành “the weather is nice” (hoặc “it’s nice”).','Tính từ đứng sau động từ to be: is nice. Tiếng Việt bỏ được chữ “là”, tiếng Anh thì không.','Trạng từ chỉ thời gian thường đặt cuối mệnh đề: … nice today.',"Let's + động từ nguyên mẫu dùng để rủ rê, tương đương “nhé / nào” cuối câu tiếng Việt."],
+  alts:[{text:"It's a beautiful day — let's grab a coffee.",phonetic:'/ɪts ə ˈbjutəfəl deɪ, lɛts ɡræb ə ˈkɔfi/',note:'Rất tự nhiên trong văn nói; “grab a coffee” = ghé làm một ly nhanh.'},
+   {text:'What a nice day! Want to go get coffee?',phonetic:'/wʌt ə naɪs deɪ! wɑnt tə ɡoʊ ɡɛt ˈkɔfi/',note:'Thân mật hơn, ở dạng câu hỏi; khi nói nhanh “want to” thường nghe như “wanna”.'}],
+  tip:"Người Việt hay nuốt âm cuối. Hãy đọc rõ /s/ trong nice, /ts/ trong let's và /t/ trong get."},
+ zh:{translation:'今天天气很好，我们去喝咖啡吧。',marked:'',
+  phonetic:'Jīntiān tiānqì hěn hǎo, wǒmen qù hē kāfēi ba.',
+  approx:'chin-thiên thiên-chi hẩn hảo, ủa-mân chuy hơ kha-phây pa',
+  back:'Hôm nay thời tiết rất tốt, chúng ta đi uống cà phê đi.',
+  register:'Thân mật, dùng hằng ngày khi rủ người quen.',
+  words:[
+   {t:'今天',r:'jīntiān',hv:'kim thiên',m:'hôm nay',pos:'danh từ thời gian',note:'Từ chỉ thời gian đứng đầu câu hoặc ngay sau chủ ngữ.'},
+   {t:'天气',r:'tiānqì',hv:'thiên khí',m:'thời tiết',pos:'danh từ',note:'天 = trời, 气 = khí.'},
+   {t:'很',r:'hěn',hv:'ngận',m:'rất',pos:'phó từ',note:'Thường đứng trước tính từ làm vị ngữ; nghĩa “rất” ở đây khá nhẹ.'},
+   {t:'好',r:'hǎo',hv:'hảo',m:'tốt, đẹp',pos:'tính từ',note:'很好 đọc biến điệu thành hén hǎo.'},
+   {t:'我们',r:'wǒmen',hv:'ngã môn',m:'chúng tôi, chúng ta',pos:'đại từ',note:'们 là hậu tố số nhiều, đọc thanh nhẹ: men.'},
+   {t:'去',r:'qù',hv:'khứ',m:'đi (đến)',pos:'động từ',note:'去 + động từ = đi để làm gì: 去喝 = đi uống.'},
+   {t:'喝',r:'hē',hv:'hát',m:'uống',pos:'động từ'},
+   {t:'咖啡',r:'kāfēi',hv:'ca phê',m:'cà phê',pos:'danh từ',note:'Từ phiên âm, gần giống “cà phê” tiếng Việt.'},
+   {t:'吧',r:'ba',hv:'ba',m:'nhé, đi',pos:'trợ từ ngữ khí',note:'Đặt cuối câu để đề nghị, rủ rê; đọc thanh nhẹ.'}],
+  grammar:['Tính từ làm vị ngữ trực tiếp, không cần “là” (是): nói 天气很好, không nói 天气是好.','很 gần như bắt buộc trước tính từ trong câu trần thuật đơn giản; bỏ 很 nghe như đang so sánh.','去 + động từ chỉ mục đích: 去喝咖啡 = đi uống cà phê.','Trợ từ 吧 cuối câu biến câu thành lời rủ, giống “nhé”.'],
+  alts:[{text:'今天天气不错，咱们去喝杯咖啡吧。',phonetic:'Jīntiān tiānqì búcuò, zánmen qù hē bēi kāfēi ba.',note:'不错 = khá đẹp; 咱们 = “chúng ta” có cả người nghe, nghe thân mật hơn; 喝杯 = uống một ly.'}],
+  tip:'Hai thanh 3 đứng liền nhau thì chữ đầu đổi thành thanh 2: 很好 hěn hǎo → hén hǎo. Chữ q trong 去 đọc bật hơi, gần như “ch” + “uy”.'},
+ ru:{translation:'Сегодня хорошая погода, пойдём выпьем кофе.',marked:'Сего́дня хоро́шая пого́да, пойдём вы́пьем ко́фе.',
+  phonetic:"Sevódnya khoróshaya pogóda, poydyóm výp'yem kófe.",
+  approx:'xi-vốt-nhi-a kha-rô-sa-i-a pa-gô-đa, pai-điôm vứp-iêm cô-phê',
+  back:'Hôm nay [là] thời tiết tốt, (chúng ta) đi nào, uống cà phê.',
+  register:'Thân mật; với nhiều người hoặc khi cần lịch sự thì dùng пойдёмте / давайте.',
+  words:[
+   {t:'Сегодня',a:'Сего́дня',r:'sevódnya',m:'hôm nay',pos:'trạng từ',note:'Chữ г ở đây đọc là [v]: se-VÓ-dnya.'},
+   {t:'хорошая',a:'хоро́шая',r:'khoróshaya',m:'tốt, đẹp',pos:'tính từ',base:'хоро́ший',note:'Giống cái, số ít, cách 1 để hợp với погода. о không mang trọng âm đọc gần như “a”.'},
+   {t:'погода',a:'пого́да',r:'pogóda',m:'thời tiết',pos:'danh từ giống cái',note:'Danh từ tận cùng bằng -а thường là giống cái.'},
+   {t:'пойдём',a:'пойдём',r:'poydyóm',m:'(chúng ta) đi nào',pos:'động từ',base:'пойти́',note:'Ngôi 1 số nhiều, thể hoàn thành, dùng để rủ rê. Chữ ё luôn mang trọng âm.'},
+   {t:'выпьем',a:'вы́пьем',r:"výp'yem",m:'uống (một chút)',pos:'động từ',base:'вы́пить',note:'Ngôi 1 số nhiều, thể hoàn thành. Ở động từ hoàn thành, tiền tố вы- luôn nhận trọng âm.'},
+   {t:'кофе',a:'ко́фе',r:'kófe',m:'cà phê',pos:'danh từ giống đực',note:'Không biến cách; theo chuẩn là giống đực dù tận cùng bằng -е: чёрный кофе.'}],
+  grammar:['Ở thì hiện tại, tiếng Nga lược bỏ động từ “là” (быть): Сегодня хорошая погода = Hôm nay [là] thời tiết đẹp.','Tính từ phải hợp giống, số, cách với danh từ: погода (giống cái) → хорошая.','Lời rủ thân mật: пойдём + động từ ngôi 1 số nhiều (выпьем) = “đi … nào”.','Trật tự từ khá linh hoạt: Погода сегодня хорошая cũng đúng, nhấn vào chữ “đẹp”.'],
+  alts:[{text:'Давайте сходим выпить кофе.',phonetic:"Daváyte skhódim výpit' kófe.",note:'Lịch sự hoặc nói với nhiều người (давайте); сходить = đi rồi quay về.'}],
+  tip:'Nguyên âm о không mang trọng âm đọc gần như “a”: хорошая → kha-RÓ-sha-ya, погода → pa-GÓ-da. Hãy học trọng âm cùng lúc với từ.'}
+}};
+
+/* ---------- state ---------- */
+const NK='tamngu.notes.v1',HK='tamngu.hist.v1',CK='tamngu.cfg.v1';
+const norm=o=>{const a=x=>Array.isArray(x)?x:[],s=x=>x==null?'':String(x);
+ return {translation:s(o.translation),marked:s(o.marked),phonetic:s(o.phonetic),approx:s(o.approx),back:s(o.back),register:s(o.register),
+  words:a(o.words).filter(w=>w&&w.t).map(w=>({t:s(w.t),r:s(w.r),a:s(w.a),hv:s(w.hv),m:s(w.m),pos:s(w.pos),base:s(w.base),note:s(w.note)})),
+  grammar:a(o.grammar).map(s),alts:a(o.alts).filter(x=>x&&x.text).map(x=>({text:s(x.text),phonetic:s(x.phonetic),note:s(x.note)})),tip:s(o.tip)}};
+ORDER.forEach(k=>SAMPLE.res[k]=norm(SAMPLE.res[k]));
+let cur={vi:SAMPLE.vi,res:{...SAMPLE.res},st:{en:'ok',zh:'ok',ru:'ok'},err:{},sample:true};
+let tab='en',view='learn',nf='all',gen=0,ctrls=[];
+let hist=ls.get(HK,[]);if(!Array.isArray(hist))hist=[];
+let notes=ls.get(NK,{});if(!notes||typeof notes!=='object')notes={};
+const cfg=Object.assign({provider:'gemini',keys:{},models:{},parallel:false,voices:{}},ls.get(CK,{}));
+cfg.keys=cfg.keys||{};cfg.models=cfg.models||{};cfg.voices=cfg.voices||{};
+const saveCfg=()=>ls.set(CK,cfg);
+const curKey=()=>(cfg.keys[cfg.provider]||'').trim();
+const curModel=()=>(cfg.models[cfg.provider]||PROV[cfg.provider].model).trim().replace(/^models\//,'');
+
+/* ---------- AI call ---------- */
+async function callAI(prompt,signal,prov=cfg.provider,key=curKey(),model=curModel()){
+ if(!key)throw {code:'nokey'};
+ let r,j;
+ try{
+  if(prov==='gemini'){
+   r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',signal,
+    headers:{'content-type':'application/json','x-goog-api-key':key},
+    body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.3}})});
+  }else{
+   r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,
+    headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model,max_tokens:12000,messages:[{role:'user',content:prompt}]})});
+  }
+ }catch(e){if(e&&e.name==='AbortError')throw e;throw {code:'net'}}
+ try{j=await r.json()}catch(e){j=null}
+ if(!r.ok){
+  const msg=(j&&j.error&&(j.error.message||j.error.type))||'';
+  let code='http';
+  if(r.status===401||r.status===403||/api key|api_key|x-api-key|authentication/i.test(msg))code='auth';
+  else if(r.status===404||/not found|is not supported/i.test(msg))code='model';
+  else if(r.status===429)code='rate';
+  else if(r.status>=500)code='busy';
+  else if(r.status===400&&/credit|balance|billing/i.test(msg))code='billing';
+  throw {code,detail:msg,status:r.status};
+ }
+ let text='';
+ if(prov==='gemini'){const c=j&&j.candidates&&j.candidates[0];text=((c&&c.content&&c.content.parts)||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
+  if(!text)throw {code:'empty',detail:(j&&j.promptFeedback&&j.promptFeedback.blockReason)||(c&&c.finishReason)||''}}
+ else text=((j&&j.content)||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+ return text;
+}
+function errMsg(e){const c=e&&e.code,d=e&&e.detail?' ('+String(e.detail).slice(0,160)+')':'';
+ return ({nokey:'Chưa có khoá API — vào Cài đặt để thêm.',
+  auth:'Khoá API không đúng hoặc đã bị thu hồi. Kiểm tra lại trong Cài đặt.'+d,
+  model:'Không dùng được mô hình “'+curModel()+'”. Vào Cài đặt chọn mô hình khác trong danh sách.'+d,
+  rate:'Đã hết lượt tạm thời (gói miễn phí giới hạn số lượt mỗi phút/ngày). Đợi một lát rồi bấm Thử lại.',
+  busy:'Máy chủ AI đang bận. Bấm Thử lại sau ít giây.',
+  billing:'Tài khoản API hết tiền hoặc chưa nạp tiền.'+d,
+  net:'Không kết nối được — kiểm tra mạng rồi bấm Thử lại.',
+  timeout:'Chờ quá lâu không có phản hồi. Bấm Thử lại.',
+  format:'Kết quả trả về chưa đúng định dạng. Bấm Thử lại.',
+  empty:'AI không trả lời câu này.'+d})[c]||('Có lỗi khi dịch. Bấm Thử lại.'+d)}
+
+/* ---------- prompt & parsing ---------- */
+function ask(vi,ks){return `You are an expert translator and a patient language teacher for Vietnamese speakers.
+Translate the Vietnamese text below into: ${ks.map(k=>L[k].lang).join('; ')}. Keep the meaning and the tone, and make each translation sound natural. Then analyse each translation so a Vietnamese learner can study it. Every explanation must be written in Vietnamese.
+
+Reply with ONE JSON object only — no markdown, no code fence, nothing before or after it — shaped like {${ks.map(k=>`"${k}": {…}`).join(', ')}}. Each language object has these keys in this order:
+"translation": the translation.
+"marked": see the notes for that language.
+"phonetic": see the notes for that language.
+"approx": cách đọc gần đúng viết bằng chữ cái tiếng Việt cho người mới học, các âm tiết trong một từ nối bằng dấu gạch.
+"back": dịch sát nghĩa từng chữ bản dịch trở lại tiếng Việt, để người học thấy cấu trúc câu.
+"register": một câu ngắn về sắc thái (trang trọng / trung tính / thân mật) và khi nào nên dùng.
+"words": array covering every word of the translation in order, no punctuation. Each item: {"t": the word exactly as written in the translation, "r": reading (see notes), "a": (see notes), "hv": (see notes), "m": nghĩa tiếng Việt ngắn gọn trong câu này, "pos": từ loại (danh từ, động từ, tính từ…), "base": dạng gốc trong từ điển nếu khác "t", nếu không thì "", "note": một ghi chú ngắn về ngữ pháp, biến đổi hoặc phát âm, hoặc ""}. For long texts list at most 30 of the most useful words.
+"grammar": array of 2–4 short sentences explaining the key grammar points of this translation.
+"alts": array of 0–2 objects {"text": another natural way to say it in that language, "phonetic": its transcription in the same system as "phonetic", "note": khác gì và dùng khi nào}.
+"tip": một mẹo phát âm hoặc một lỗi người Việt hay mắc với câu này.
+
+Notes per language:
+${ks.map(k=>`- "${k}": ${L[k].ph}`).join('\n')}
+
+If the text is not Vietnamese, still translate it. If it is a single word, treat it like a dictionary entry.
+
+Vietnamese text:
+"""
+${vi}
+"""`}
+function parseAll(s,ks){
+ s=String(s||'').replace(/^\s*```(?:json)?/i,'').replace(/```\s*$/,'');
+ const i=s.indexOf('{'),j=s.lastIndexOf('}');if(i<0||j<i)throw {code:'format'};
+ let o;try{o=JSON.parse(s.slice(i,j+1))}catch(e){throw {code:'format'}}
+ if(ks.length===1&&o&&o.translation&&!o[ks[0]])o={[ks[0]]:o};
+ const out={};ks.forEach(k=>{const x=o&&o[k];if(x&&typeof x.translation==='string'&&x.translation)out[k]=norm(x)});
+ return out;
+}
+
+/* ---------- translate ---------- */
+let tick=null;
+function startTick(){clearInterval(tick);tick=setInterval(()=>{const busy=ORDER.some(k=>cur.st[k]==='load');if(!busy){clearInterval(tick);return}
+ const s=Math.round((Date.now()-cur.t0)/1000)+' giây';document.querySelectorAll('.el').forEach(e=>e.textContent=s)},1000)}
+async function run(ks,my){
+ const ac=new AbortController();ctrls.push(ac);let timedOut=false;
+ const to=setTimeout(()=>{timedOut=true;ac.abort()},150000);
+ try{
+  const text=await callAI(ask(cur.vi,ks),ac.signal);
+  if(my!==gen)return;
+  const o=parseAll(text,ks);
+  ks.forEach(k=>{if(o[k]){cur.res[k]=o[k];cur.st[k]='ok'}else{cur.res[k]=null;cur.st[k]='err';cur.err[k]=errMsg({code:'format'})}});
+ }catch(e){
+  if(my!==gen)return;
+  const code=timedOut?{code:'timeout'}:(e&&e.name==='AbortError'?{code:'net'}:e);
+  ks.forEach(k=>{cur.res[k]=null;cur.st[k]='err';cur.err[k]=errMsg(code)});
+ }finally{clearTimeout(to)}
+ ks.forEach(updCard);if(ks.includes(tab))renderLearn();saveHist();
+}
+function go(){
+ const vi=inp.value.trim().slice(0,500);
+ if(!vi){inp.focus();return}
+ setView('learn');
+ const h=hist.findIndex(x=>x.vi===vi&&ORDER.every(k=>x.res[k]));
+ if(h>=0){loadHist(h);toast('Câu này đã dịch trước đó — mở lại từ lịch sử.');return}
+ if(!curKey()){showSetup();setView('set');toast('Cần thêm khoá API trước khi dịch.');$('#key').focus();return}
+ if(navigator.onLine===false){toast('Đang không có mạng. Câu đã dịch vẫn xem được trong Lịch sử.');return}
+ ctrls.forEach(a=>{try{a.abort()}catch(e){}});ctrls=[];const my=++gen;
+ cur={vi,res:{},st:{en:'load',zh:'load',ru:'load'},err:{},sample:false,t0:Date.now()};
+ note('');renderCards();renderLearn();jump();startTick();
+ if(cfg.parallel)ORDER.forEach(k=>run([k],my));else run(ORDER,my);
+}
+function retry(k){
+ if(!curKey()){setView('set');return}
+ cur.st[k]='load';cur.res[k]=null;cur.t0=Date.now();updCard(k);if(tab===k)renderLearn();startTick();run([k],gen);
+}
+function jump(){if(window.innerWidth<760){const r=matchMedia('(prefers-reduced-motion:reduce)').matches;$('#cards').scrollIntoView({behavior:r?'auto':'smooth',block:'start'})}}
+
+/* ---------- speech (giọng của máy) ---------- */
+const synth=window.speechSynthesis;let voices=[];
+const lv=()=>{try{voices=synth?synth.getVoices():[]}catch(e){voices=[]}if(view==='set')renderVoices()};
+lv();try{synth&&synth.addEventListener('voiceschanged',lv)}catch(e){}
+const vfor=k=>{const p=L[k].bcp.slice(0,2);return voices.filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(p))};
+function pickVoice(k){const vs=vfor(k),n=cfg.voices[k];return (n&&vs.find(v=>v.name===n))||vs.find(v=>v.lang.replace('_','-').toLowerCase()===L[k].bcp.toLowerCase())||vs[0]||null}
+const warned={};
+function say(text,k,slow){
+ if(!text)return;
+ if(!synth||!window.SpeechSynthesisUtterance){toast('Trình duyệt này không hỗ trợ đọc thành tiếng.');return}
+ try{synth.cancel()}catch(e){}
+ const u=new SpeechSynthesisUtterance(text),v=pickVoice(k);
+ if(v){u.voice=v;u.lang=v.lang}else{u.lang=L[k].bcp;if(!warned[k]){warned[k]=1;toast('Máy chưa có giọng '+L[k].name.toLowerCase()+' — xem cách cài trong Cài đặt → Giọng đọc.')}}
+ u.rate=slow?.6:.95;
+ try{synth.speak(u)}catch(e){toast('Không phát được âm thanh.')}
+}
+function renderVoices(){
+ $('#vlist').innerHTML=ORDER.map(k=>{const vs=vfor(k),sel=cfg.voices[k]||'';
+  return `<div class="vr"><span class="lg ${k}">${L[k].name}</span><select data-voice="${k}" aria-label="Giọng ${L[k].name}">${vs.length?`<option value="">Tự chọn</option>`+vs.map(v=>`<option value="${esc(v.name)}"${v.name===sel?' selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join(''):'<option value="">Máy chưa có giọng này</option>'}</select><button type="button" class="ib" data-vtest="${k}" aria-label="Nghe thử">${IC.spk}</button></div>`}).join('');
+}
+
+/* ---------- render: cards ---------- */
+const dlrow=(t,v)=>v?`<dt>${t}</dt><dd>${esc(v)}</dd>`:'';
+function card(k){
+ const c=L[k],r=cur.res[k],st=cur.st[k];let b='';
+ if(st==='load')b=`<div class="ld"><span class="dot"></span>Đang dịch… <span class="el"></span></div><div class="sk" style="width:85%"></div><div class="sk" style="width:60%"></div>`;
+ else if(st==='err')b=`<p class="err">${esc(cur.err[k]||'Chưa có bản dịch.')}</p><div class="acts"><button type="button" class="b" data-retry="${k}">Thử lại</button>${/Cài đặt/.test(cur.err[k]||'')?'<button type="button" class="b" data-view="set">Mở cài đặt</button>':''}</div>`;
+ else if(r)b=`<div class="tr" lang="${c.bcp}">${esc(r.translation)}</div>${r.marked?`<div class="mk" lang="ru">${esc(r.marked)}</div>`:''}<div class="ph ipa">${esc(r.phonetic)}</div>
+ <dl>${dlrow('Đọc gần đúng',r.approx)}${dlrow('Dịch nghĩa',r.back)}${dlrow('Sắc thái',r.register)}</dl>
+ <div class="acts"><button type="button" class="b pri" data-say="${k}">${IC.spk}Nghe</button><button type="button" class="b" data-say="${k}" data-slow="1">${IC.spk}Nghe chậm</button><button type="button" class="b" data-copy="${k}">${IC.copy}Chép</button></div>`;
+ return `<article class="card" data-k="${k}"><div class="ch"><span class="lg ${k}">${c.name}</span><span class="nat">${c.nat}</span></div>${b}</article>`;
+}
+function renderCards(){$('#cards').innerHTML=ORDER.map(card).join('')}
+function updCard(k){const el=document.querySelector(`.card[data-k="${k}"]`);if(el)el.outerHTML=card(k)}
+function note(m){const n=$('#note');n.textContent=m;n.classList.toggle('hide',!m)}
+function showSetup(){$('#setup').classList.toggle('hide',!!curKey())}
+
+/* ---------- render: analysis ---------- */
+const wmain=(w,k)=>k==='ru'&&w.a?w.a:w.t;
+const wid=(k,w)=>{let h=0;for(const ch of (w.base||w.t).toLowerCase())h=(Math.imul(h,31)+ch.codePointAt(0))>>>0;return k+'-'+h.toString(36)};
+function wrow(w,k,btns,extra=''){
+ const g=L[k].bcp;
+ return `<div class="wr"><div class="wl"><b lang="${g}">${esc(wmain(w,k))}</b><span class="mu ipa">${esc(w.r)}</span>${w.hv?`<span class="mu">Hán Việt: ${esc(w.hv)}</span>`:''}</div>
+ <div class="wm">${extra}<span class="m">${esc(w.m)}</span>${w.pos?`<span class="pos">${esc(w.pos)}</span>`:''}${w.base?`<div class="mu">Dạng gốc: <span lang="${g}">${esc(w.base)}</span></div>`:''}${w.note?`<p class="nt">${esc(w.note)}</p>`:''}</div>
+ <div class="wa">${btns}</div></div>`;
+}
+function chip(w,i){return tab==='zh'?`<button type="button" class="chip" data-w="${i}"><small>${esc(w.r)}</small><b>${esc(w.t)}</b>${w.hv?`<small>${esc(w.hv)}</small>`:''}</button>`:`<button type="button" class="chip" data-w="${i}"><b>${esc(wmain(w,tab))}</b><small class="ipa">${esc(w.r)}</small></button>`}
+function renderLearn(){
+ document.querySelectorAll('#ltabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
+ const box=$('#lbody');box.dataset.k=tab;
+ const r=cur.res[tab],st=cur.st[tab],c=L[tab];
+ if(st!=='ok'||!r||!r.translation){box.innerHTML=`<p class="hint">${st==='err'?`Chưa có bản dịch ${c.name.toLowerCase()} — bấm Thử lại ở thẻ phía trên.`:`Phần phân tích ${c.name.toLowerCase()} sẽ hiện ra khi bản dịch xong…`}</p>`;return}
+ const W=r.words;
+ box.innerHTML=`<div class="chips" lang="${c.bcp}">${W.map(chip).join('')}</div>
+ <p class="hint">Chạm vào một từ để nghe. Bấm dấu sao để lưu từ vào sổ.${cur.sample?' (Đây là ví dụ mẫu.)':''}</p>
+ <div class="words" id="wl">${W.map((w,i)=>{const on=!!notes[wid(tab,w)];return wrow(w,tab,`<button type="button" class="ib" data-sw="${i}" aria-label="Nghe từ">${IC.spk}</button><button type="button" class="ib star${on?' on':''}" data-star="${i}" aria-pressed="${on}" aria-label="Lưu vào sổ từ">${IC.star}</button>`)}).join('')}</div>
+ <div class="two"><div class="pn"><h3>Ngữ pháp trong câu</h3><ul>${r.grammar.map(g=>`<li>${esc(g)}</li>`).join('')||'<li>—</li>'}</ul></div>
+ <div class="pn"><h3>Cách nói khác</h3>${r.alts.length?r.alts.map((a,i)=>`<div class="alt"><div class="altt"><span lang="${c.bcp}">${esc(a.text)}</span><button type="button" class="ib" data-alt="${i}" aria-label="Nghe">${IC.spk}</button></div><div class="mu ipa">${esc(a.phonetic)}</div><div class="nt">${esc(a.note)}</div></div>`).join(''):'<p class="mu">Câu dịch ở trên đã là cách nói tự nhiên nhất.</p>'}
+ ${r.tip?`<h3 class="mt">Mẹo cho người Việt</h3><p class="tip">${esc(r.tip)}</p>`:''}</div></div>`;
+}
+
+/* ---------- notebook ---------- */
+const nlist=()=>Object.values(notes).filter(n=>n&&n.k&&L[n.k]&&(nf==='all'||n.k===nf)).sort((a,b)=>(b.ts||0)-(a.ts||0));
+function renderNotes(){
+ $('#nc').textContent=Object.keys(notes).length;
+ if(view!=='notes')return;
+ document.querySelectorAll('#nf button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.nf===nf)));
+ const list=nlist();
+ $('#nlist').innerHTML=list.length?list.map(n=>wrow(n,n.k,`<button type="button" class="ib" data-nsay="${esc(n.id)}" aria-label="Nghe">${IC.spk}</button><button type="button" class="ib star on" data-ndel="${esc(n.id)}" aria-label="Bỏ khỏi sổ từ">${IC.star}</button>`,`<span class="lg ${n.k}">${L[n.k].name}</span> · `)).join(''):`<div class="empty">Sổ từ còn trống. Ở phần “Phân tích để học”, bấm dấu sao cạnh một từ để lưu vào đây.</div>`;
+ $('#nlist').classList.toggle('words',!!list.length);
+}
+function toggleStar(i,btn){
+ const w=cur.res[tab]&&cur.res[tab].words[i];if(!w)return;
+ const id=wid(tab,w);
+ if(notes[id]){delete notes[id];toast('Đã bỏ khỏi sổ từ')}
+ else{notes[id]={id,k:tab,t:w.t,a:w.a,r:w.r,hv:w.hv,m:w.m,pos:w.pos,base:w.base,note:w.note,ex:cur.res[tab].translation,vi:cur.vi,ts:Date.now()};toast('Đã lưu vào sổ từ')}
+ ls.set(NK,notes);
+ const on=!!notes[id];btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',String(on));renderNotes();
+}
+
+/* ---------- flashcards ---------- */
+let fq=[],shown=false;
+function review(){const list=nlist();if(!list.length){toast('Sổ từ chưa có từ nào để ôn.');return}fq=list.slice().sort(()=>Math.random()-.5);shown=false;$('#fc').classList.remove('hide');drawFc();$('#fcx').focus()}
+function drawFc(){
+ const el=$('#fcb');
+ if(!fq.length){el.innerHTML=`<div class="fcw">Xong!</div><p class="mu">Bạn đã ôn hết các thẻ trong lượt này.</p><button type="button" class="b pri" data-fc="close">Đóng</button>`;return}
+ const n=fq[0],c=L[n.k];
+ el.innerHTML=`<span class="lg ${n.k}">${c.name}</span><div class="fcw" lang="${c.bcp}">${esc(wmain(n,n.k))}</div>
+ <button type="button" class="b" data-fc="say">${IC.spk}Nghe</button>
+ ${shown?`<div><div class="ipa mu">${esc(n.r)}${n.hv?' · Hán Việt: '+esc(n.hv):''}</div><div class="m big">${esc(n.m)}</div>${n.note?`<p class="nt">${esc(n.note)}</p>`:''}${n.ex?`<p class="mu" lang="${c.bcp}">${esc(n.ex)}</p>`:''}</div>
+ <div class="fca"><button type="button" class="b" data-fc="again">Chưa nhớ</button><button type="button" class="b pri" data-fc="ok">Đã nhớ</button></div>`:`<button type="button" class="b pri" data-fc="show">Hiện nghĩa</button>`}
+ <p class="mu">Còn ${fq.length} thẻ</p>`;
+}
+function fcAct(a){
+ if(a==='close'){$('#fc').classList.add('hide');try{synth&&synth.cancel()}catch(e){}return}
+ const n=fq[0];
+ if(a==='say'&&n)say(n.t,n.k);
+ else if(a==='show')shown=true;
+ else if(a==='again'){fq.push(fq.shift());shown=false}
+ else if(a==='ok'){fq.shift();shown=false}
+ drawFc();
+}
+
+/* ---------- history ---------- */
+function saveHist(){
+ if(cur.sample)return;const ok={};
+ ORDER.forEach(k=>{if(cur.st[k]==='ok'&&cur.res[k]&&cur.res[k].translation)ok[k]=cur.res[k]});
+ if(!Object.keys(ok).length)return;
+ const old=hist.find(h=>h.vi===cur.vi);
+ hist=hist.filter(h=>h.vi!==cur.vi);hist.unshift({vi:cur.vi,res:Object.assign({},old&&old.res,ok),ts:Date.now()});hist=hist.slice(0,50);ls.set(HK,hist);
+ if(view==='hist')renderHist();
+}
+const fmt=ts=>new Date(ts).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
+let clrArm=false;
+function renderHist(){
+ $('#hlist').innerHTML=hist.length?hist.map((h,i)=>`<button type="button" class="hi" data-h="${i}"><span class="hv1">${esc(h.vi)}</span><span class="mu">${esc(fmt(h.ts))} · ${ORDER.filter(k=>h.res[k]).map(k=>L[k].nat).join(' · ')}</span></button>`).join(''):`<div class="empty">Chưa có câu nào. Các câu bạn dịch sẽ hiện ở đây.</div>`;
+ const b=$('#hclr');b.classList.toggle('hide',!hist.length);clrArm=false;b.textContent='Xoá lịch sử';
+}
+function loadHist(i){
+ const h=hist[i];if(!h)return;
+ ctrls.forEach(a=>{try{a.abort()}catch(e){}});ctrls=[];gen++;
+ cur={vi:h.vi,res:{},st:{},err:{},sample:false};
+ ORDER.forEach(k=>{cur.res[k]=h.res[k]?norm(h.res[k]):null;cur.st[k]=h.res[k]?'ok':'err';if(!h.res[k])cur.err[k]='Chưa có bản dịch này.'});
+ inp.value=h.vi;cnt();setView('learn');note('');renderCards();renderLearn();jump();
+}
+
+/* ---------- settings ---------- */
+function fillSettings(){
+ document.querySelectorAll('input[name=prov]').forEach(r=>r.checked=r.value===cfg.provider);
+ const p=PROV[cfg.provider];
+ $('#key').value=cfg.keys[cfg.provider]||'';
+ $('#model').value=cfg.models[cfg.provider]||p.model;
+ $('#models').innerHTML=p.models.map(m=>`<option value="${m}">`).join('');
+ $('#kget').innerHTML=p.get;
+ $('#par').checked=!!cfg.parallel;
+ kst('');renderVoices();
+}
+function kst(m,cls){const e=$('#kst');e.textContent=m;e.className='mu'+(cls?' '+cls:'')}
+function readForm(){cfg.keys[cfg.provider]=$('#key').value.trim();cfg.models[cfg.provider]=$('#model').value.trim()||PROV[cfg.provider].model;cfg.parallel=$('#par').checked;saveCfg();showSetup()}
+document.querySelectorAll('input[name=prov]').forEach(r=>r.addEventListener('change',()=>{readForm();cfg.provider=r.value;saveCfg();fillSettings();showSetup()}));
+$('#save').addEventListener('click',()=>{readForm();kst(curKey()?'Đã lưu. Bạn có thể quay lại tab “Dịch & học” để dịch.':'Đã lưu (chưa có khoá).','ok')});
+$('#kshow').addEventListener('click',e=>{const k=$('#key'),h=k.type==='password';k.type=h?'text':'password';e.currentTarget.textContent=h?'Ẩn':'Hiện'});
+$('#kdel').addEventListener('click',()=>{cfg.keys[cfg.provider]='';saveCfg();$('#key').value='';showSetup();kst('Đã xoá khoá của dịch vụ này khỏi máy.')});
+$('#test').addEventListener('click',async e=>{
+ readForm();const b=e.currentTarget;if(!curKey()){kst('Hãy dán khoá API trước.','bad');return}
+ b.disabled=true;kst('Đang kiểm tra…');
+ try{await callAI('Reply with exactly this JSON and nothing else: {"ok": true}');kst('Khoá hoạt động tốt với mô hình '+curModel()+'.','ok')}
+ catch(err){kst(errMsg(err),'bad')}finally{b.disabled=false}
+});
+$('#par').addEventListener('change',()=>{cfg.parallel=$('#par').checked;saveCfg()});
+
+/* ---------- backup ---------- */
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+$('#exp').addEventListener('click',()=>{
+ const blob=new Blob([JSON.stringify({app:'tamngu',v:1,notes,hist})],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tamngu-sao-luu-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('Đã tải bản sao lưu');
+});
+$('#impb').addEventListener('click',()=>$('#imp').click());
+$('#imp').addEventListener('change',async e=>{
+ const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+ try{const o=JSON.parse(await f.text());if(!o||o.app!=='tamngu')throw 0;
+  let nn=0,nh=0;
+  for(const id in (o.notes||{})){const n=o.notes[id];if(n&&n.k&&L[n.k]&&!notes[id]){notes[id]=n;nn++}}
+  for(const h of (Array.isArray(o.hist)?o.hist:[])){if(h&&h.vi&&h.res&&!hist.some(x=>x.vi===h.vi)){hist.push(h);nh++}}
+  hist.sort((a,b)=>(b.ts||0)-(a.ts||0));hist=hist.slice(0,50);
+  ls.set(NK,notes);ls.set(HK,hist);renderNotes();toast(`Đã khôi phục ${nn} từ và ${nh} câu.`);
+ }catch(err){toast('Tệp này không phải bản sao lưu của Tam ngữ.')}
+});
+
+/* ---------- install ---------- */
+let bip=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;['#inst','#inst2'].forEach(s=>$(s).classList.remove('hide'))});
+async function install(){if(!bip)return;bip.prompt();try{await bip.userChoice}catch(e){}bip=null;['#inst','#inst2'].forEach(s=>$(s).classList.add('hide'))}
+$('#inst').addEventListener('click',install);$('#inst2').addEventListener('click',install);
+addEventListener('appinstalled',()=>toast('Đã cài Tam ngữ'));
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- views & misc ---------- */
+function setView(v){view=v;['learn','notes','hist','set'].forEach(x=>{$('#v-'+x).classList.toggle('hide',x!==v);$('#t-'+x).setAttribute('aria-selected',String(x===v))});
+ if(v==='notes')renderNotes();if(v==='hist')renderHist();if(v==='set')fillSettings()}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),3200)}
+async function copy(k){const r=cur.res[k];if(!r)return;try{await navigator.clipboard.writeText(r.translation+'\n'+(r.phonetic||''));toast('Đã chép bản dịch')}catch(e){toast('Không chép được — hãy chọn chữ và chép tay.')}}
+
+const inp=$('#in');
+const cnt=()=>{$('#cnt').textContent=inp.value.length+'/500'};
+inp.value=ls.get('tamngu.draft','')||SAMPLE.vi;cnt();
+inp.addEventListener('input',()=>{cnt();ls.set('tamngu.draft',inp.value)});
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();go()}});
+$('#go').addEventListener('click',go);
+$('#clr').addEventListener('click',()=>{inp.value='';cnt();ls.set('tamngu.draft','');inp.focus()});
+$('#rv').addEventListener('click',review);
+$('#hclr').addEventListener('click',e=>{if(!clrArm){clrArm=true;e.currentTarget.textContent='Bấm lần nữa để xoá';return}hist=[];ls.set(HK,hist);renderHist();toast('Đã xoá lịch sử')});
+$('#fc').addEventListener('click',e=>{if(e.target.id==='fc')fcAct('close')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#fc').classList.contains('hide'))fcAct('close')});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.voice;if(k){cfg.voices[k]=e.target.value;saveCfg()}});
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.view)setView(d.view);
+ else if(d.ex){inp.value=d.ex;cnt();ls.set('tamngu.draft',d.ex);go()}
+ else if(d.say){const r=cur.res[d.say];if(r&&r.translation)say(r.translation,d.say,!!d.slow)}
+ else if(d.copy)copy(d.copy);
+ else if(d.retry)retry(d.retry);
+ else if(d.tab){tab=d.tab;renderLearn()}
+ else if(d.w!==undefined||d.sw!==undefined){
+  const i=+(d.w??d.sw),w=cur.res[tab]&&cur.res[tab].words[i];if(!w)return;say(w.t,tab);
+  if(d.w!==undefined){const row=document.querySelectorAll('#wl .wr')[i];if(row){row.classList.remove('fl');void row.offsetWidth;row.classList.add('fl')}}
+ }
+ else if(d.star!==undefined)toggleStar(+d.star,b);
+ else if(d.alt!==undefined){const a=cur.res[tab]&&cur.res[tab].alts[+d.alt];if(a)say(a.text,tab)}
+ else if(d.nf){nf=d.nf;renderNotes()}
+ else if(d.nsay){const n=notes[d.nsay];if(n)say(n.t,n.k)}
+ else if(d.ndel){delete notes[d.ndel];ls.set(NK,notes);renderNotes();toast('Đã bỏ khỏi sổ từ')}
+ else if(d.vtest){const k=d.vtest;say(k==='en'?'Hello, nice to meet you.':k==='zh'?'你好，很高兴认识你。':'Здравствуйте, очень приятно.',k)}
+ else if(d.fc)fcAct(d.fc);
+ else if(d.h!==undefined)loadHist(+d.h);
+});
+
+note('Ví dụ mẫu đã dịch sẵn. Nhập câu của bạn ở trên rồi bấm Dịch.');
+showSetup();renderCards();renderLearn();renderNotes();
+}
+</script>
+</body>
+</html>
